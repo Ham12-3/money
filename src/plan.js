@@ -1,12 +1,12 @@
 // The savings maths. No DOM or 3D in here, so it can be tested on its own.
 
 export const LINES = [
-  { id: 'rainy', name: 'Rainy day', color: '#ffae66', max: 1000, pot: 'rainy' },
-  { id: 'rent', name: 'Rent', color: '#ff5a68', max: 3000 },
-  { id: 'bills', name: 'Bills', color: '#74b6ff', max: 1200 },
-  { id: 'everyday', name: 'Everyday', color: '#d98aff' }, // whatever is left
-  { id: 'trip', name: 'Trip', color: '#fff0c4', max: 1000, pot: 'trip' },
-  { id: 'home', name: 'Home', color: '#6fe9df', max: 1500, pot: 'home' },
+  { id: 'rainy', name: 'Rainy day', max: 1000, pot: 'rainy' },
+  { id: 'rent', name: 'Rent', max: 3000 },
+  { id: 'bills', name: 'Bills', max: 1200 },
+  { id: 'everyday', name: 'Everyday' }, // whatever is left
+  { id: 'trip', name: 'Trip', max: 1000, pot: 'trip' },
+  { id: 'home', name: 'Home', max: 1500, pot: 'home' },
 ]
 
 // Overflow runs through the pots in this order.
