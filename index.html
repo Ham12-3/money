@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mains: split your pay into pots on payday</title>
 <meta name="description" content="Mains sends your pay to rent, bills and savings pots the day it arrives. Try it with your own pay and see the month each pot fills.">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#0a0e14">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f5178'/%3E%3Cpath d='M8 23V9l8 8 8-8v14' fill='none' stroke='%23fff' stroke-width='3.4'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -23,17 +23,18 @@
 <main id="top">
   <section id="film" aria-label="How the pots fill">
     <div id="stage">
-      <div id="scene" aria-hidden="true"></div>
+      <canvas id="street" aria-hidden="true"></canvas>
+      <div class="shade" aria-hidden="true"></div>
       <div class="hero" id="hero">
         <h1>Split your pay into pots on payday</h1>
-        <p>Mains sends your money to rent, bills and savings the day you’re paid. Give each pot a photo of what it’s for, and the photo fills with colour as you save. It isn’t open yet, but you can try the planner now.</p>
+        <p>Mains sends your money to rent, bills and savings the day you’re paid. Scroll to watch two years of saving on one street. It isn’t open yet, but you can try the planner now.</p>
         <p class="acts"><a class="btn" href="#join">Join the waitlist</a><a href="#plan">Try the planner</a></p>
       </div>
       <div class="cap" id="cap1"><h2></h2><p></p></div>
       <div class="cap" id="cap2"><h2></h2><p></p></div>
       <div class="cap" id="cap3"><h2></h2><p></p></div>
-      <div class="cap" id="cap4"><h2>All four, two years on</h2><p>Keep going to put your own numbers in.</p></div>
-      <p id="clock" aria-hidden="true"></p>
+      <div id="count" aria-hidden="true"><b></b><span></span></div>
+      <div id="pins" aria-hidden="true"></div>
 
       <div id="hud">
         <form class="mine" aria-labelledby="mine-h" onsubmit="return false">
@@ -43,7 +44,6 @@
           <div id="floor"></div>
           <label class="tick" for="spill"><input id="spill" type="checkbox"> When a pot is full, pass its money to the next one</label>
         </form>
-        <div class="pots" id="pots"></div>
         <div class="when">
           <p id="sum" role="status"></p>
           <label class="sr" for="month">Month</label>
@@ -51,6 +51,7 @@
           <p class="ends" aria-hidden="true"><span>Today</span><span id="mid"></span><span id="end"></span></p>
           <button type="button" id="copy">Copy my plan</button>
         </div>
+        <div class="pots" id="pots"></div>
       </div>
     </div>
     <div id="plan"></div>
@@ -89,7 +90,7 @@
 </main>
 <footer>
   <p>The amounts on this page are examples until you change them. The planner is a guide and isn’t financial advice.</p>
-  <p>Photos from Unsplash: <a href="https://unsplash.com/photos/a-window-that-has-a-tree-outside-of-it-jy-uS8iJhX4">rainy window</a> by Tina Sára, <a href="https://unsplash.com/photos/red-vintage-car-parked-in-front-of-a-building-K2_U6-BtPYs">red hatchback</a> by Yuri Krupenin, <a href="https://unsplash.com/photos/a-couple-of-yellow-trolleys-driving-down-a-street-oiVvB-A7XDM">Lisbon trams</a> by Henry Ren, <a href="https://unsplash.com/photos/red-and-blue-doors-on-brick-thO6KmZzvVg">front doors</a> by Megan Waksmundzki.</p>
+  <p>The street was built and rendered for this page. Car based on <a href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept">Car Concept</a> by Darmstadt Graphics Group (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), changed. Surfaces, street lamp and planter from <a href="https://polyhaven.com">Poly Haven</a>. <a href="https://unsplash.com/photos/a-couple-of-yellow-trolleys-driving-down-a-street-oiVvB-A7XDM">Lisbon photo</a> by Henry Ren on Unsplash.</p>
 </footer>
 <script type="module" src="/src/main.js"></script>
 </body>

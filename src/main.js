@@ -1,9 +1,10 @@
 import '@fontsource-variable/schibsted-grotesk'
 import './style.css'
-import rainy from './photos/rainy-window.jpg'
-import car from './photos/red-hatchback.jpg'
+import rainy from './photos/window.jpg'
+import car from './photos/car.jpg'
 import trip from './photos/lisbon-trams.jpg'
-import home from './photos/front-doors.jpg'
+import home from './photos/home.jpg'
+import { createFilm } from './film.js'
 import { clean, valid, join } from './waitlist.js'
 import { POTS, DEFAULTS, split, saved, project } from './plan.js'
 
@@ -15,12 +16,12 @@ const ease = (t) => t * t * (3 - 2 * t)
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
 const MONTHS = 24, FAR = 60
 
-// at: which part of the photo to keep when it is cropped. ratio: width to height in a row.
+// at: which part of the picture to keep when it is cropped
 const PHOTO = {
-  rainy: { src: rainy, at: '62% 40%', ratio: 0.8 },
-  car: { src: car, at: '34% 60%', ratio: 1.3 },
-  trip: { src: trip, at: '55% 75%', ratio: 0.8 },
-  home: { src: home, at: '60% 62%', ratio: 0.8 },
+  rainy: { src: rainy, at: '50% 50%' },
+  car: { src: car, at: '50% 50%' },
+  trip: { src: trip, at: '55% 75%' },
+  home: { src: home, at: '50% 50%' },
 }
 
 const now = new Date()
@@ -37,7 +38,7 @@ let month = MONTHS / 2, amounts, run, off
 
 /* ---------- markup ---------- */
 const pic = (id) => `<div class="pic" style="--at:${PHOTO[id].at}"><img src="${PHOTO[id].src}" alt=""><img src="${PHOTO[id].src}" alt=""></div>`
-$('scene').innerHTML = POTS.map((p) => `<figure class="pot" data-id="${p.id}">${pic(p.id)}<figcaption><b>${p.name}</b><span></span></figcaption></figure>`).join('') + '<div class="tag"></div>'
+$('pins').innerHTML = POTS.slice(1).map((p) => `<p data-id="${p.id}"><b>${p.name}</b> <span></span></p>`).join('')
 
 const FIXED = [['pay', 'Pay', 1200, 9000], ['rent', 'Rent', 0, 3000], ['bills', 'Bills', 0, 1200], ['everyday', 'Always leave me at least', 0, 2500]]
 const slider = ([id, name, min, max]) => `<div class="row"><label for="r-${id}">${name}</label><output id="o-${id}" for="r-${id}"></output><input id="r-${id}" type="range" min="${min}" max="${max}" step="1"></div>`
@@ -97,7 +98,7 @@ function story() {
   const [r, c, , h] = POTS, f = run.full
   const cap = (n, a, b) => { $('cap' + n).children[0].textContent = a; $('cap' + n).children[1].textContent = b }
   cap(1, amounts.rainy ? `${money(amounts.rainy)} a month goes into Rainy day` : 'Rainy day is waiting for its first payment',
-    `It’s for the week the boiler breaks. It starts with ${money(r.start)} and the goal is ${money(r.goal)}` + (f.rainy ? `, so it should be full in ${dateAt(f.rainy)}.` : '.'))
+    `It’s for the week the boiler breaks. The glass clears as it fills. It starts with ${money(r.start)} and the goal is ${money(r.goal)}` + (f.rainy ? `, so it should be full in ${dateAt(f.rainy)}.` : '.'))
   const boost = amounts.car + amounts.rainy
   if (!plan.overflow) cap(2, `Car gets ${money(amounts.car)} a month`, 'You’ve turned off passing money on, so Rainy day keeps collecting after it’s full and Car fills on its own.')
   else cap(2, 'When Rainy day is full, its money goes to Car', f.rainy === undefined || f.car <= f.rainy + 1 ? 'You don’t have to set anything up. It starts when Rainy day reaches its goal.'
@@ -157,19 +158,14 @@ $('wait').onsubmit = async (e) => {
   if (res.ok) $('wait').classList.add('joined')
 }
 
-/* ---------- the scroll scene ---------- */
-const root = document.documentElement, stage = $('stage'), film = $('film'), hud = $('hud')
-const pots = [...document.querySelectorAll('.pot')].map((el) => ({ el, id: el.dataset.id, ratio: PHOTO[el.dataset.id].ratio, text: el.querySelector('span'), label: el.querySelector('figcaption') }))
-const tag = document.querySelector('.tag')
+/* ---------- the scroll film ---------- */
+document.getElementById('join').style.setProperty('--street', `url("${home}")`)
+const root = document.documentElement, stage = $('stage'), track = $('film'), hud = $('hud')
+const film = createFilm($('street'))
 const wideQ = matchMedia('(min-width:1080px) and (min-height:640px)')
-let wide = false, shots = [], W = 0, H = 0
-
-// A row of photos, h tall, with the left edge of photo n at x
-function row(n, x, y, h, gap, edge, max = Infinity) {
-  const ws = pots.map((p) => Math.min(p.ratio * h, max)), at = ws.map((_, i) => ws.slice(0, i).reduce((a, w) => a + w + gap, 0))
-  // Photos already dealt with wait just out of sight on the left
-  return pots.map((p, i) => ({ x: i < n ? Math.min(x + at[i] - at[n], edge - ws[i] - 40) : x + at[i] - at[n], y, w: ws[i], h, cap: 1 }))
-}
+const pins = [...$('pins').children], [big, small] = $('count').children
+if (!film) stage.style.background = `url("${home}") center/cover`
+let wide = false, W = 0, H = 0
 
 function layout() {
   wide = wideQ.matches
@@ -178,95 +174,72 @@ function layout() {
   if (hud.parentElement !== parent) parent.append(hud)
   hud.inert = wide && !stage.classList.contains('done')
   W = stage.clientWidth; H = stage.clientHeight
-  const pad = parseFloat(getComputedStyle($('hero')).left), top = $('hero').offsetTop + $('hero').offsetHeight + 28
-  let first, close, last, cut = 0
-  if (wide) {
-    const gap = 18, sum = pots.reduce((a, p) => a + p.ratio, 0), h = H - top - 62
-    let x = pad
-    first = pots.map((p) => { const w = ((W - pad * 2 - gap * 3) * p.ratio) / sum, r = { x, y: top, w, h, cap: 1 }; x += w + gap; return r })
-    cut = W * 0.38
-    const ch = Math.min(H * 0.68, 640)
-    close = [0, 1, 3].map((n) => row(n, cut + 24, (H - ch) / 2 + 14, ch, 36, cut))
-    close[2][3].w = W - pad - close[2][3].x // Home is the last one, so it takes the whole space
-    const s = stage.getBoundingClientRect()
-    last = pots.map((p) => { const r = hud.querySelector(`.slot[data-id=${p.id}]`).getBoundingClientRect(); return { x: r.left - s.left, y: r.top - s.top, w: r.width, h: r.height, cap: 0 } })
-  } else {
-    first = row(0, pad, top, Math.max(200, Math.min(H - top - 76, 460)), 14, 0)
-    const y = Math.max(...[1, 2, 3].map((n) => $('cap' + n).offsetTop + $('cap' + n).offsetHeight)) + 22
-    const max = W - pad * 2, ch = Math.min(H - y - 104, max / 0.8, 520)
-    close = [0, 1, 3].map((n) => row(n, (W - Math.min(max, pots[n].ratio * ch)) / 2, y, ch, 22, 0, max))
-    const y4 = $('cap4').offsetTop + $('cap4').offsetHeight + 20, gw = Math.min(W - pad * 2, 560), w = (gw - 14) / 2, h = (H - y4 - 14 - 2 * 62) / 2
-    last = pots.map((_, i) => ({ x: (W - gw) / 2 + (i % 2) * (w + 14), y: y4 + (i > 1 ? h + 70 : 0), w, h, cap: 1 }))
-  }
-  shots = [[0, first, 0], [0.05, first, 0], [0.15, close[0], cut], [0.3, close[0], cut], [0.42, close[1], cut], [0.54, close[1], cut], [0.65, close[2], cut], [0.77, close[2], cut], [0.9, last, 0], [1, last, 0]]
+  film?.resize(W, H)
 }
 addEventListener('resize', layout)
 wideQ.addEventListener('change', layout)
 
-// Scrolling is also time: two years pass between the first close-up and the last
+const along = (keys, p) => {
+  if (p <= keys[0][0]) return keys[0][1]
+  for (let i = 1; i < keys.length; i++) if (p < keys[i][0]) return mix(keys[i - 1][1], keys[i][1], (p - keys[i - 1][0]) / (keys[i][0] - keys[i - 1][0]))
+  return keys.at(-1)[1]
+}
+// Scroll position to film frame: slow at the window, the car and the house
+const FRAMES = [[0, 0], [0.06, 2], [0.2, 12], [0.31, 36], [0.5, 56], [0.58, 70], [0.74, 87], [0.85, 100]]
+// Scrolling is also time: two years pass between the window and the last view of the house
 function monthAt(p) {
   const a = Math.min(run.full.rainy ?? MONTHS, MONTHS), b = Math.max(a, Math.min(run.full.car ?? MONTHS, MONTHS))
-  const keys = [[0.13, 0], [0.28, a], [0.4, a], [0.55, b], [0.65, b], [0.78, MONTHS]]
-  if (p <= keys[0][0]) return 0
-  for (let i = 1; i < keys.length; i++) if (p < keys[i][0]) return mix(keys[i - 1][1], keys[i][1], (p - keys[i - 1][0]) / (keys[i][0] - keys[i - 1][0]))
-  return MONTHS
+  return along([[0.06, 0], [0.18, a], [0.31, a], [0.47, b], [0.58, b], [0.73, MONTHS]], p)
 }
 
-const target = () => clamp(-film.getBoundingClientRect().top / (film.offsetHeight - stage.offsetHeight))
-const shown = {} // how full each photo looks, catching up with the amount in its caption
-let pos = 0, intro = 0, last = 0, seen = true, arrived = null
+const STOPS = [0, 0.13, 0.48, 0.7, 0.83, 1]
+const CAPS = [['hero', -1, 0.045], ['cap1', 0.07, 0.205], ['cap2', 0.29, 0.53], ['cap3', 0.58, 0.77]]
+const ACT = [['rainy', 0.07, 0.205], ['car', 0.29, 0.53], ['home', 0.58, 0.77]]
+const shown = {} // how full each pot looks, catching up with the amount beside it
+const eye = [0, 0], look = [0, 0]
+let pos = 0, last = 0, clock = 0, seen = true, arrived = null, lamps = 0
 new IntersectionObserver(([e]) => { seen = e.isIntersecting }).observe(stage)
-const STOPS = [0, 0.22, 0.48, 0.72, 1]
-const CAPS = [['hero', -1, 0.075], ['cap1', 0.125, 0.34], ['cap2', 0.34, 0.595], ['cap3', 0.595, 0.79], ['cap4', 0.87, 2]]
+new IntersectionObserver(([e]) => root.classList.toggle('past', !e.isIntersecting), { rootMargin: '-120px 0px 0px' }).observe(track)
+if (matchMedia('(hover:hover)').matches && !reduced) addEventListener('pointermove', (e) => { look[0] = e.clientX / innerWidth - 0.5; look[1] = 0.5 - e.clientY / innerHeight }, { passive: true })
+const put = (el, text) => { if (el.textContent !== text) el.textContent = text }
 
 function tick(t) {
   requestAnimationFrame(tick)
   const dt = Math.min(0.05, (t - last) / 1000 || 0.016)
   last = t
-  if (!seen || !shots.length) return
-  const to = target()
-  if (reduced) { pos = STOPS.reduce((a, b) => (Math.abs(b - to) < Math.abs(a - to) ? b : a)); intro = 1 }
+  if (!seen || !W) return
+  // Phones have the planner below the film, so theirs ends with the last view of the house
+  const to = clamp(-track.getBoundingClientRect().top / (track.offsetHeight - H)) * (wide ? 1 : 0.83)
+  if (reduced) pos = STOPS.reduce((a, b) => (Math.abs(b - to) < Math.abs(a - to) ? b : a))
   else {
-    pos += (to - pos) * (1 - Math.exp(-dt * 8))
-    if (Math.abs(to - pos) < 0.0002) pos = to
-    intro = Math.min(1, intro + dt * (pos > 0.03 ? 2 : 0.55))
+    pos += (to - pos) * (1 - Math.exp(-dt * 7))
+    if (Math.abs(to - pos) < 0.0001) pos = to
+    clock += dt
+    for (const k of [0, 1]) eye[k] += (look[k] - eye[k]) * (1 - Math.exp(-dt * 3))
   }
-  let k = shots.findIndex((s) => s[0] > pos)
-  if (k < 1) k = shots.length - 1
-  const [p0, A, c0] = shots[k - 1], [p1, B, c1] = shots[k], u = ease(clamp((pos - p0) / (p1 - p0)))
-  const cut = mix(c0, c1, u)
-  $('scene').style.maskImage = cut > 1 ? `linear-gradient(90deg,transparent ${cut - 36}px,#000 ${cut + 16}px)` : 'none'
-
-  const m = wide && pos > 0.78 ? mix(MONTHS, month, clamp((pos - 0.78) / 0.12)) : monthAt(pos), lo = Math.floor(m)
-  const at = {}
-  pots.forEach((p, i) => {
-    const a = A[i], b = B[i], w = mix(a.w, b.w, u), h = mix(a.h, b.h, u), x = mix(a.x, b.x, u), y = mix(a.y, b.y, u)
-    const rise = 1 - (1 - clamp(intro * 1.9 - i * 0.18)) ** 3
-    at[p.id] = { x, y, w, h }
-    const goal = POTS[i].goal, to = clamp(run.rows[lo][p.id] / goal)
-    const f = shown[p.id] = reduced ? to : mix(shown[p.id] ?? to, to, 1 - Math.exp(-dt * 9))
-    p.el.style.cssText = `width:${w}px;height:${h}px;transform:translate3d(${x}px,${y + (1 - rise) * h * 0.7}px,0);opacity:${rise};visibility:${x > W || x + w < 0 ? 'hidden' : 'visible'}`
-    p.el.style.setProperty('--f', f * clamp(intro * 2.2 - 1 - i * 0.05))
-    const text = level(run.rows[lo][p.id], goal)
-    if (p.text.textContent !== text) p.text.textContent = text
-    p.label.style.opacity = mix(a.cap, b.cap, u)
-  })
-
-  // Rainy day's payment moving across to Car
-  const s = ease(clamp((pos - 0.29) / 0.1)), show = plan.overflow && amounts.rainy > 0 && run.full.rainy <= MONTHS && pos > 0.285 && pos < 0.43
-  tag.style.visibility = show ? 'visible' : 'hidden'
-  if (show) {
-    tag.textContent = `${money(amounts.rainy)} a month`
-    const f = at.rainy, g = at.car
-    tag.style.transform = `translate(${Math.min(mix(f.x + f.w * 0.55, g.x + g.w * 0.3, s), W - tag.offsetWidth - 16)}px,${f.y + f.h * mix(0.12, 0.42, s) - Math.sin(s * Math.PI) * 60}px)`
-  }
+  const m = wide && pos > 0.77 ? mix(MONTHS, month, clamp((pos - 0.77) / 0.1)) : monthAt(pos), row = run.rows[Math.floor(m + 1e-6)]
+  for (const p of POTS) { const f = clamp(row[p.id] / p.goal); shown[p.id] = reduced ? f : mix(shown[p.id] ?? f, f, 1 - Math.exp(-dt * 6)) }
+  // The car's lights come on once it's paid for
+  lamps = mix(lamps, shown.car > 0.992 ? 1 : 0, reduced ? 1 : 1 - Math.exp(-dt * 4))
+  const frame = Math.min(along(FRAMES, pos), W / H > 0.95 ? 100 : 90)
+  const ok = film?.draw({ frame, fills: POTS.map((p) => shown[p.id]), time: clock + 40, rain: 1.15 - 0.45 * shown.rainy, lights: lamps, eye, lift: wide ? (0.075 + 0.055 * clamp((840 - H) / 120)) * clamp((pos - 0.81) / 0.08) : 0, dim: 1 })
+  if (ok) stage.classList.add('live')
 
   for (const [id, from, until] of CAPS) $(id).classList.toggle('on', pos >= from && pos < until)
-  $('clock').classList.toggle('on', pos > 0.125 && pos < 0.79)
-  const line = `${lo ? dateAt(lo) : 'Today'}, ${money(total(run.rows[lo]))} in all four pots`
-  if ($('clock').textContent !== line) $('clock').textContent = line
-  const done = pos > 0.885
+  stage.querySelector('.shade').classList.toggle('on', CAPS.some(([, from, until]) => pos >= from && pos < until))
+  const act = ACT.find(([, from, until]) => pos >= from && pos < until)
+  $('count').classList.toggle('on', !!act)
+  if (act) {
+    const p = POTS.find((q) => q.id === act[0])
+    put(big, money(row[p.id])); put(small, `${row[p.id] >= p.goal ? 'Full' : 'of ' + money(p.goal)}, ${m >= 1 ? dateAt(Math.floor(m + 1e-6)) : 'today'}`)
+  }
+  const done = pos > 0.86
   if (done !== arrived) { arrived = done; stage.classList.toggle('done', done); if (wide) hud.inert = !done }
+  if (done && ok) pins.forEach((el, i) => {
+    const { id, goal } = POTS[i + 1], q = film.where(id, frame), f = clamp(row[id] / goal)
+    el.style.transform = `translate(${q.x}px,${Math.max(q.y, 118)}px) translate(-50%,-100%)`
+    put(el.children[1], f >= 1 ? 'full' : Math.floor(f * 100) + '%')
+  })
 }
 
 document.querySelectorAll('a[href="#plan"]').forEach((a) => a.addEventListener('click', (e) => {
@@ -276,4 +249,3 @@ document.querySelectorAll('a[href="#plan"]').forEach((a) => a.addEventListener('
 update()
 layout()
 requestAnimationFrame(tick)
-document.fonts.ready.then(layout)
