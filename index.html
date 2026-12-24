@@ -3,105 +3,94 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mains savings</title>
-<meta name="description" content="Set where your pay goes once. Watch every $100 travel to your savings pots and see the month each one fills.">
-<meta name="theme-color" content="#f7aebd">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23f7aebd'/%3E%3Ccircle cx='16' cy='16' r='11' fill='%23ffc61a' stroke='%231c1216' stroke-width='2.5'/%3E%3C/svg%3E">
+<title>Mains: split your pay into pots on payday</title>
+<meta name="description" content="Mains sends your pay to rent, bills and savings pots the day it arrives. Try it with your own pay and see the month each pot fills.">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f5178'/%3E%3Cpath d='M8 23V9l8 8 8-8v14' fill='none' stroke='%23fff' stroke-width='3.4'/%3E%3C/svg%3E">
 </head>
 <body>
 <a class="skip" href="#plan">Skip to the planner</a>
+<header>
+  <a class="logo" href="#top">Mains</a>
+  <nav aria-label="Main">
+    <a href="#plan">Planner</a>
+    <a href="#payday">What payday looks like</a>
+    <a href="#questions">Questions</a>
+    <a class="btn" href="#join">Join the waitlist</a>
+  </nav>
+</header>
 
-<main>
-  <section id="film" aria-label="Where your pay goes">
+<main id="top">
+  <section id="film" aria-label="How the pots fill">
     <div id="stage">
-      <canvas id="gl" role="img" aria-label="A diagram of coins. Pay runs in along a track, splits down six lanes, and the savings lanes carry coins to four racks: Rainy day, Car, Trip and Home."></canvas>
-
-      <header>
-        <a class="logo" href="#film">Mains</a>
-        <nav aria-label="Main">
-          <a href="#plan">Planner</a>
-          <a href="#overflow">Overflow</a>
-          <a href="#payday">Short months</a>
-          <a class="btn" href="#join">Join the waitlist</a>
-        </nav>
-      </header>
-
-      <div class="cap hero" data-from="-1" data-to="0.065">
-        <h1>Your savings leave before you can spend them</h1>
-        <form id="hero-form" class="ask">
-          <label for="hero-pay">I’m paid</label>
-          <span class="cash">$<input id="hero-pay" name="pay" type="text" inputmode="numeric" autocomplete="off" maxlength="6" aria-describedby="hero-out"></span>
-          <span>a month.</span>
-          <button class="btn">Show me the split</button>
-        </form>
-        <p id="hero-out" role="status"></p>
+      <div id="scene" aria-hidden="true"></div>
+      <div class="hero" id="hero">
+        <h1>Split your pay into pots on payday</h1>
+        <p>Mains sends your money to rent, bills and savings the day you’re paid. Give each pot a photo of what it’s for, and the photo fills with colour as you save. It isn’t open yet, but you can try the planner now.</p>
+        <p class="acts"><a class="btn" href="#join">Join the waitlist</a><a href="#plan">Try the planner</a></p>
       </div>
-      <div class="cap" data-from="0.12" data-to="0.245"><h2 id="c1"></h2><p>Every coin in a rack is $100. The empty wire is what’s left to save.</p></div>
-      <div class="cap" data-from="0.285" data-to="0.42"><h2 id="c2"></h2><p id="c2p"></p></div>
-      <div class="cap r" data-from="0.46" data-to="0.61"><h2 id="c3"></h2><p id="c3p"></p></div>
-      <div class="cap last" data-from="0.72" data-to="2"><h2>Now try it with your own numbers</h2></div>
+      <div class="cap" id="cap1"><h2></h2><p></p></div>
+      <div class="cap" id="cap2"><h2></h2><p></p></div>
+      <div class="cap" id="cap3"><h2></h2><p></p></div>
+      <div class="cap" id="cap4"><h2>All four, two years on</h2><p>Keep going to put your own numbers in.</p></div>
+      <p id="clock" aria-hidden="true"></p>
 
       <div id="hud">
-        <section class="lines" aria-labelledby="lines-h">
-          <h2 id="lines-h">Each month</h2>
-          <div class="ln pay"><label for="pay">Pay</label><output id="pay-out" for="pay"></output><input id="pay" type="range" min="1200" max="9000" step="50"></div>
-          <div id="lines"></div>
-          <label class="tick" for="spill"><input id="spill" type="checkbox"><span>When a pot is full, send its money to the next one</span></label>
-        </section>
-
-        <div class="view" aria-hidden="true"><p>1 coin = $100</p></div>
-
-        <section class="book" aria-labelledby="book-h">
-          <h2 id="book-h"><span id="when"></span><b id="sum"></b></h2>
-          <p id="note" role="status"></p>
-          <table><thead><tr><th scope="col">Month</th></tr></thead><tbody></tbody><tfoot><tr><th scope="row">Goal</th></tr></tfoot></table>
-        </section>
-
-        <section class="time" aria-labelledby="time-h">
-          <h2 id="time-h" class="sr">Move through the next 24 months</h2>
-          <button type="button" class="btn" id="play">Play</button>
-          <div class="track"><div id="ticks" aria-hidden="true"></div><div id="marks"></div>
-            <input id="month" type="range" min="0" max="24" step="1" value="0" aria-label="Month"></div>
-        </section>
+        <form class="mine" aria-labelledby="mine-h" onsubmit="return false">
+          <h2 id="mine-h">Your month</h2>
+          <div id="fixed"></div>
+          <p class="rest"><span>Left to spend</span><b id="rest"></b></p>
+          <div id="floor"></div>
+          <label class="tick" for="spill"><input id="spill" type="checkbox"> When a pot is full, pass its money to the next one</label>
+        </form>
+        <div class="pots" id="pots"></div>
+        <div class="when">
+          <p id="sum" role="status"></p>
+          <label class="sr" for="month">Month</label>
+          <input id="month" type="range" min="0" max="24" step="1" value="24">
+          <p class="ends" aria-hidden="true"><span>Today</span><span id="mid"></span><span id="end"></span></p>
+          <button type="button" id="copy">Copy my plan</button>
+        </div>
       </div>
     </div>
     <div id="plan"></div>
   </section>
-
-  <section id="flow"></section>
-
-  <section id="overflow">
-    <h2 id="of-h"></h2>
-    <div id="race"></div>
-    <p>Yellow is your plan with overflow on. The outlined bars are the same money with it off, where a full pot keeps collecting cash it no longer needs.</p>
-  </section>
+  <section id="flow" aria-label="Planner"></section>
 
   <section id="payday">
-    <div class="why">
-      <h2 id="s-h"></h2>
-      <p>Mains pays your lines from the top down: rent, bills, rainy day, home, trip. Whatever remains is for everyday spending, so that shrinks first.</p>
-      <p id="s-note"></p>
+    <div class="txt">
+      <h2>What payday looks like</h2>
+      <p>You get one notification, and by then it’s done. Rent and bills go first, then whatever you’ve set aside for food, travel and everything else. The pots share what’s left, from the top of your list down.</p>
+      <p>If you’re paid less one month, the amount you always want left comes before any pot. The pots at the top get what they can and the rest miss a turn. <span id="thin"></span></p>
+      <p class="small">These screens are a preview and they use the numbers from your plan above.</p>
     </div>
-    <div class="slips"><figure><figcaption>Usual month <b id="n-pay"></b></figcaption><div class="slip" id="n-bar"></div></figure>
-    <figure><figcaption>Thin month <b id="s-pay"></b></figcaption><div class="slip" id="s-bar"></div></figure></div>
+    <div class="phones"><div class="phone" id="ph1"></div><div class="phone" id="ph2"></div></div>
   </section>
 
-  <section id="questions" aria-label="Questions">
-    <div><h3>Does the forecast include interest?</h3><p>No. It counts only what you put in. Any interest would come on top.</p></div>
-    <div><h3>My pay is different every month</h3><p>Plan with a typical one, then drag pay down to see a thin one. Your lines remember what you asked for and refill when pay recovers.</p></div>
-    <div><h3>What if every pot is full?</h3><p>Money keeps collecting in Home, the last pot, until you change a line.</p></div>
+  <section id="questions">
+    <h2>Questions</h2>
+    <dl>
+      <dt>Can I use Mains today?</dt><dd>No, it isn’t open. The planner on this page works, but it doesn’t connect to a bank or move any money.</dd>
+      <dt>Do you keep the numbers I put in?</dt><dd>No. They stay on this page and disappear when you close it. Use “Copy my plan” if you want to hang on to them.</dd>
+      <dt>Do the dates include interest?</dt><dd>No, they only count what you pay in. Interest would get you there a little sooner. Tax and fees aren’t included either.</dd>
+      <dt>Where does a full pot’s money go?</dt><dd>To the next pot down your list that still has room. Rainy day passes its money to Car. Lisbon sits below Car, so it passes to Home.</dd>
+      <dt>What happens once all the pots are full?</dt><dd>Money keeps going into the last pot until you change an amount.</dd>
+    </dl>
   </section>
 
   <section id="join">
-    <h2 id="end-h"></h2>
     <form id="wait" novalidate>
-      <label for="email">Mains isn’t open yet. Leave your email and we’ll tell you when it is.</label>
-      <div class="field"><input id="email" name="email" type="email" autocomplete="email" inputmode="email" spellcheck="false" placeholder="you@example.com" aria-describedby="wait-msg" required><button class="btn" id="wait-go">Join the waitlist</button></div>
+      <h2>Hear from us when it opens</h2>
+      <label for="email">Email address</label>
+      <div class="field"><input id="email" name="email" type="email" autocomplete="email" inputmode="email" spellcheck="false" aria-describedby="wait-msg" required><button class="btn" id="wait-go">Join the waitlist</button></div>
       <p id="wait-msg" role="status"></p>
     </form>
   </section>
 </main>
-<footer><p>Mains</p><p>Figures are examples until you enter your own. Forecasts leave out interest, fees and tax.</p><button type="button" id="copy">Copy my plan</button></footer>
+<footer>
+  <p>The amounts on this page are examples until you change them. The planner is a guide and isn’t financial advice.</p>
+  <p>Photos from Unsplash: <a href="https://unsplash.com/photos/a-window-that-has-a-tree-outside-of-it-jy-uS8iJhX4">rainy window</a> by Tina Sára, <a href="https://unsplash.com/photos/red-vintage-car-parked-in-front-of-a-building-K2_U6-BtPYs">red hatchback</a> by Yuri Krupenin, <a href="https://unsplash.com/photos/a-couple-of-yellow-trolleys-driving-down-a-street-oiVvB-A7XDM">Lisbon trams</a> by Henry Ren, <a href="https://unsplash.com/photos/red-and-blue-doors-on-brick-thO6KmZzvVg">front doors</a> by Megan Waksmundzki.</p>
+</footer>
 <script type="module" src="/src/main.js"></script>
 </body>
 </html>

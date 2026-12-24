@@ -1,43 +1,34 @@
-// The savings maths. No DOM or 3D in here, so it can be tested on its own.
+// The savings maths. No DOM in here, so it can be tested on its own.
 
-export const LINES = [
-  { id: 'rainy', name: 'Rainy day', max: 1000, pot: 'rainy' },
-  { id: 'rent', name: 'Rent', max: 3000 },
-  { id: 'bills', name: 'Bills', max: 1200 },
-  { id: 'everyday', name: 'Everyday' }, // whatever is left
-  { id: 'trip', name: 'Trip', max: 1000, pot: 'trip' },
-  { id: 'home', name: 'Home', max: 1500, pot: 'home' },
-]
-
-// Overflow runs through the pots in this order.
+// One order for everything: pots are paid, and passed on to, from the top down.
 export const POTS = [
-  { id: 'rainy', name: 'Rainy day', start: 2400, goal: 3000 },
-  { id: 'car', name: 'Car', start: 900, goal: 4000 },
-  { id: 'trip', name: 'Trip', start: 600, goal: 1800 },
-  { id: 'home', name: 'Home', start: 6200, goal: 20000 },
+  { id: 'rainy', name: 'Rainy day', start: 2415, goal: 3000, max: 600 },
+  { id: 'car', name: 'Car', start: 865, goal: 4000, max: 600 },
+  { id: 'trip', name: 'Lisbon', start: 590, goal: 1800, max: 600 },
+  { id: 'home', name: 'Home', start: 7130, goal: 20000, max: 1500 },
 ]
 
 export const DEFAULTS = {
-  pay: 3200,
+  pay: 3185,
   overflow: true,
-  want: { rainy: 200, rent: 1250, bills: 340, trip: 150, home: 460 },
+  want: { rent: 1240, bills: 338, everyday: 700, rainy: 200, car: 100, trip: 150, home: 300 },
 }
 
-// Who gets paid first. When pay is short, the end of this list gives way first.
-export const PRIORITY = ['rent', 'bills', 'rainy', 'home', 'trip']
+// Rent, bills and everyday money are covered before any pot gets a cent.
+export const FIRST = ['rent', 'bills', 'everyday']
 
 export function split(pay, want) {
   let left = pay
   const out = {}
-  for (const id of PRIORITY) {
+  for (const id of [...FIRST, ...POTS.map((p) => p.id)]) {
     out[id] = Math.min(want[id], left)
     left -= out[id]
   }
-  out.everyday = left
+  out.everyday += left // anything unassigned is yours to spend
   return out
 }
 
-export const saved = (s) => s.rainy + s.trip + s.home
+export const saved = (s) => POTS.reduce((a, p) => a + s[p.id], 0)
 
 // Balances for months 0..months, plus the month each pot fills. No interest.
 export function project(amounts, overflow, months) {
@@ -49,7 +40,7 @@ export function project(amounts, overflow, months) {
     POTS.forEach((p, i) => {
       let money = amounts[p.id] || 0
       if (!overflow) { bal[p.id] += money; return }
-      // Fill this pot, then walk down the chain. Leftover stays in the last pot.
+      // Fill this pot, then walk down the list. Leftover stays in the last pot.
       for (let j = i; j < POTS.length && money > 0; j++) {
         const q = POTS[j]
         const put = j === POTS.length - 1 ? money : Math.min(money, Math.max(0, q.goal - bal[q.id]))
