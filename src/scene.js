@@ -341,7 +341,7 @@ export async function createScene(canvas) {
       if (!near(c, 0.1)) continue
       const r = Math.min(c.w * unit * 0.40, 0.9), h = r * THICK * 1.0, x = X(c.x + c.w / 2), y = Y(c.y + c.h), tilt = 0.24, n = c.n
       for (let i = 0; i < Math.ceil(n); i++) {
-        const t = clamp((c.p * (Math.max(n, 6) + 10) - i - c.k * 1.2) / 5), fall = (1 - ease(t)) * (W > 820 ? 5 : 1.3), k = (i + 0.5) * h
+        const t = clamp((c.p * (Math.max(n, 6) + 5 + c.k * 1.2) - i - c.k * 1.2) / 5), fall = (1 - ease(t)) * (W > 820 ? 5 : 1.3), k = (i + 0.5) * h
         if (t <= 0) continue
         place('disc', x + (rnd(c.k * 40 + i) - 0.5) * r * 0.07, y + Math.cos(tilt) * k + fall, Math.sin(tilt) * k, r, tilt + (1 - t) * 0.8 * (rnd(i + c.k) - 0.5), rnd(i * 3 + c.k) * 6.28)
       }

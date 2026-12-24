@@ -119,6 +119,14 @@ dt{font-weight:500;font-size:22px;letter-spacing:-.015em}dd{margin:8px 0 0;color
 footer{position:relative;padding:18px 22px;font-size:15px;line-height:1.5;display:grid;grid-template-columns:1fr 1fr;gap:8px 40px}
 
 @media(max-width:1180px){.app{grid-template-columns:minmax(0,1fr)}.mine{border-right:0;border-bottom:1px solid var(--line)}.minis{grid-template-columns:1fr 1fr}.mini .spot{height:300px}}
+/* Square and portrait desktop windows: the object gets the full width, with the words under it */
+@media(min-width:821px) and (max-aspect-ratio:11/10){
+  #top .spot{left:35%;top:3%;width:64vw;height:64vw}
+  .pot .spot,.flip .spot{left:0;right:0;top:116px;bottom:300px;margin:0 5%}
+  .say,.flip .say{grid-column:1/-1;max-width:none;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:end}.say p{margin:0}
+  .flip .count{left:var(--pad)}#pot-car .spot{margin:0 16%}
+  #join .spot{left:30%;top:43%;width:66vw;height:66vw}
+}
 @media(max-width:820px){
   header{inset:12px 12px auto}.logo,nav{height:54px}nav a:not(.btn){display:none}nav{padding:4px;background:none;-webkit-backdrop-filter:none;backdrop-filter:none}nav .btn{min-height:44px;padding:0 16px}.logo{padding:0 16px}
   #top{grid-template-columns:minmax(0,1fr);align-content:end;gap:18px;padding-bottom:28px;margin-bottom:30vh}#top .spot{left:16%;top:9%;width:min(92vw,46vh);height:min(92vw,46vh)}

@@ -215,8 +215,10 @@ function layout() {
 addEventListener('resize', layout)
 if (matchMedia('(hover:hover)').matches && !reduced) addEventListener('pointermove', (e) => { aim[0] = e.clientX / innerWidth - 0.5; aim[1] = e.clientY / innerHeight - 0.5 }, { passive: true })
 
-// A phone has no room for half a page of ribbed glass, so only a few ribs show there
-const ribs = (s) => (W > 820 ? s.rib : /top|join|payday/.test(s.el.id) ? [0, 0.3] : [0, 0])
+// A narrow or square window has no room for half a page of ribbed glass, so only a few ribs show there
+const ribs = (s) => (W > 820 && W > H * 1.1 ? s.rib : /top|join|payday/.test(s.el.id) ? [0, 0.3] : [0, 0])
+
+let glow = null
 
 function tick(t) {
   requestAnimationFrame(tick)
@@ -244,15 +246,21 @@ function tick(t) {
   if (!scene || !on) return
 
   const at = {}
-  let sun = null
+  let sun = null, near = Infinity
   for (const s of spots) {
     const r = s.el.getBoundingClientRect(), hold = s.hold?.getBoundingClientRect()
     at[s.name] = { x: r.left, y: r.top, w: r.width, h: r.height, top: r.top, p: hold ? clamp((H * 0.5 - hold.top) / hold.height) : 0 }
-    if (r.width && r.bottom > 0 && r.top < H && !s.name.startsWith('mini') && s.name !== 'roll') sun = [r.left + r.width / 2, r.top + r.height * 0.45, 1]
+    if (r.width && r.bottom > 0 && r.top < H && !s.name.startsWith('mini') && s.name !== 'roll') {
+      const d = Math.abs(r.top + r.height / 2 - H / 2)
+      if (d < near) { near = d; sun = [r.left + r.width / 2, r.top + r.height * 0.45, 1] }
+    }
   }
   if (at.hero) at.hero.top = -scrollY < 0 ? -scrollY : 0
   const order = cols.map((el, k) => { const r = el.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height, n: amounts[ORDER[k][0]] / 50, k, p: reduced ? 1 : clamp((H * 0.98 - r.top) / (H * 0.55)) } })
-  scene.draw({ spots: at, order, fills, mini, light, rib, time: clock, look, sun: sun ?? [W * 0.7, H * 0.5, 0.5] })
+  // The glow glides from one object to the next
+  sun ??= [W * 0.7, H * 0.5, 0.5]
+  glow = glow ? glow.map((v, i) => mix(v, sun[i], soft(5))) : sun
+  scene.draw({ spots: at, order, fills, mini, light, rib, time: clock, look, sun: glow })
   root.classList.add('live')
 }
 
