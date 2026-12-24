@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mains savings</title>
+<meta name="description" content="Pay lands once and splits itself. Set your lines, watch your pots fill, and see the month each goal is done.">
+<meta name="theme-color" content="#bcafa1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23252223'/%3E%3Cpath d='M6 10h20M9 10v13M16 10v9M23 10v13' stroke='%23f0bb45' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body>
+<a class="skip" href="#plan">Skip to the planner</a>
+
+<main>
+  <section id="film" aria-label="How your pay moves">
+    <div id="stage">
+      <canvas id="gl" role="img" aria-label="A gold bar receives your pay and sends it along six glowing lines into four savings pots that fill with coins."></canvas>
+
+      <header>
+        <a class="logo" href="#film"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 9h24M8 9v15M16 9v10M24 9v15"/></svg>Mains</a>
+        <nav aria-label="Main">
+          <a href="#overflow">Overflow</a>
+          <a href="#payday">Payday</a>
+          <a href="#questions">Questions</a>
+          <a class="btn dark" href="#join">Join the waitlist</a>
+        </nav>
+      </header>
+
+      <div class="cap hero" data-from="-1" data-to="0.075">
+        <h1>Payday splits itself.</h1>
+        <p>Your pay lands once. Mains sends it down the lines you set, so your savings move before you can spend them.</p>
+        <div class="acts"><a class="btn dark" href="#join">Join the waitlist</a><a class="btn line" href="#plan">Build your split</a></div>
+      </div>
+      <div class="cap" data-from="0.13" data-to="0.26">
+        <h2>Every pot gets its own line.</h2>
+        <p>Coins in the tray show what you have. The row of lights shows how close you are to the goal.</p>
+      </div>
+      <div class="cap" data-from="0.3" data-to="0.43">
+        <h2>A full pot passes it on.</h2>
+        <p>Once a goal is met, its money follows the dashed line to the next pot. You don’t have to move a thing.</p>
+      </div>
+      <div class="cap r" data-from="0.47" data-to="0.6">
+        <h2>The big goal gets the most help.</h2>
+        <p>Home sits at the end of the chain, so everything the other pots no longer need ends up there.</p>
+      </div>
+      <div class="cap last" data-from="0.72" data-to="2">
+        <h2>That’s the whole system.</h2>
+        <p>Set your own numbers below.</p>
+      </div>
+      <p class="cue" aria-hidden="true">Scroll to follow the money</p>
+
+      <div id="hud" aria-label="Savings planner">
+        <section class="panel left" aria-labelledby="lines-h">
+          <h2 id="lines-h">Your lines</h2>
+          <label class="pay" for="pay"><span>Monthly pay</span><output id="pay-out" for="pay"></output>
+            <input id="pay" type="range" min="1200" max="9000" step="50"></label>
+          <div id="lines"></div>
+          <label class="switch" for="spill"><span>Overflow to the next pot</span><input id="spill" type="checkbox" role="switch"></label>
+        </section>
+
+        <div class="view">
+          <svg class="frame" aria-hidden="true"><rect x="1" y="1" rx="14" pathLength="1"/></svg>
+          <div class="viewbar">
+            <div><h2>Money plan</h2><p id="when"></p></div>
+            <div class="seg" role="group" aria-label="View">
+              <button type="button" id="v2" aria-pressed="false">2D</button><button type="button" id="v3" aria-pressed="true">3D</button>
+            </div>
+          </div>
+        </div>
+
+        <section class="panel right" aria-labelledby="rate-h">
+          <h2 id="rate-h">Where it gets you</h2>
+          <div class="rate"><span>Saved from each pay</span><b id="rate"></b></div>
+          <p class="note" id="note" role="status"></p>
+          <h3>Total in your pots</h3>
+          <div class="chart"><svg id="line" role="img" aria-labelledby="line-t"><title id="line-t">Total saved by month</title></svg></div>
+          <h3>Each pot against its goal</h3>
+          <div id="bars"></div>
+        </section>
+
+        <section class="time" aria-labelledby="time-h">
+          <div class="time-top"><h2 id="time-h">The next 24 months</h2><button type="button" class="play" id="play">Play</button></div>
+          <div class="track" id="track"><div id="ticks" aria-hidden="true"></div><div id="marks"></div>
+            <input id="month" type="range" min="0" max="24" step="1" value="0" aria-label="Month"></div>
+        </section>
+      </div>
+    </div>
+    <div id="plan"></div>
+  </section>
+
+  <section id="flow"></section>
+
+  <section id="overflow" class="band night">
+    <div class="wrap">
+      <div class="lede">
+        <h2 id="of-h"></h2>
+        <p>Without overflow, a full pot keeps collecting money it doesn’t need while the next one waits. These bars use the plan you set above.</p>
+      </div>
+      <div id="race"></div>
+      <div class="key"><span class="k on">With overflow</span><span class="k off">Without</span></div>
+    </div>
+  </section>
+
+  <section id="payday" class="band sand">
+    <div class="wrap">
+      <div class="lede">
+        <h2>Rent never waits for a holiday.</h2>
+        <p>Lines are paid in order: rent, bills, rainy day, home, then trip. In a short month the end of that list gives way first, and everyday money goes before any of it.</p>
+      </div>
+      <div class="month"><h3>A normal month <b id="n-pay"></b></h3><div class="split" id="n-bar"></div></div>
+      <div class="month"><h3>A short month <b id="s-pay"></b></h3><div class="split" id="s-bar"></div><p id="s-note"></p></div>
+    </div>
+  </section>
+
+  <section id="questions" class="band sand q">
+    <div class="wrap two">
+      <h2>Questions people ask first</h2>
+      <div>
+        <details open><summary>Does the forecast include interest?</summary><p>No. It counts only the money you put in, so any interest you earn would come on top.</p></details>
+        <details><summary>What if my pay changes every month?</summary><p>Set the pay slider to a typical month, then drag it down to see a lean one. Your lines keep the amounts you asked for and fill back up when pay does.</p></details>
+        <details><summary>What happens when every pot is full?</summary><p>Money keeps collecting in the last pot, Home, until you change a line.</p></details>
+        <details><summary>Can I turn overflow off?</summary><p>Yes. Switch it off in the planner and each pot keeps only what its own line sends.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section id="join" class="band goldf">
+    <div class="wrap end">
+      <h2 id="end-h"></h2>
+      <form id="wait" novalidate>
+        <label for="email">Get an email when Mains opens</label>
+        <div class="field"><input id="email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" aria-describedby="wait-msg" required><button class="btn dark" id="wait-go">Join the waitlist</button></div>
+        <p id="wait-msg" role="status"></p>
+      </form>
+      <p class="also"><a href="#plan">Change my split</a><button type="button" id="copy">Copy my plan</button></p>
+    </div>
+  </section>
+</main>
+<footer class="night"><div class="wrap"><span class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 9h24M8 9v15M16 9v10M24 9v15"/></svg>Mains</span><p>Figures are examples until you set your own. Forecasts leave out interest, fees and tax.</p></div></footer>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
