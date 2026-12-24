@@ -5,67 +5,106 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mains: split your pay into pots on payday</title>
 <meta name="description" content="Mains sends your pay to rent, bills and savings pots the day it arrives. Try it with your own pay and see the month each pot fills.">
-<meta name="theme-color" content="#0a0e14">
+<meta name="theme-color" content="#04060f">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f5178'/%3E%3Cpath d='M8 23V9l8 8 8-8v14' fill='none' stroke='%23fff' stroke-width='3.4'/%3E%3C/svg%3E">
 </head>
 <body>
 <a class="skip" href="#plan">Skip to the planner</a>
+<canvas id="scene" aria-hidden="true"></canvas>
 <header>
   <a class="logo" href="#top">Mains</a>
   <nav aria-label="Main">
     <a href="#plan">Planner</a>
-    <a href="#payday">What payday looks like</a>
+    <a href="#pots">Pots</a>
+    <a href="#payday">Payday</a>
     <a href="#questions">Questions</a>
-    <a class="btn" href="#join">Join the waitlist</a>
+    <a class="btn dark" href="#join">Join the waitlist<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10"/><path d="M8.4 6.4 12 10l-3.6 3.6"/></svg></a>
   </nav>
 </header>
 
-<main id="top">
-  <section id="film" aria-label="How the pots fill">
-    <div id="stage">
-      <canvas id="street" aria-hidden="true"></canvas>
-      <div class="shade" aria-hidden="true"></div>
-      <div class="hero" id="hero">
-        <h1>Split your pay into pots on payday</h1>
-        <p>Mains sends your money to rent, bills and savings the day you’re paid. Scroll to watch two years of saving on one street. It isn’t open yet, but you can try the planner now.</p>
-        <p class="acts"><a class="btn" href="#join">Join the waitlist</a><a href="#plan">Try the planner</a></p>
-      </div>
-      <div class="cap" id="cap1"><h2></h2><p></p></div>
-      <div class="cap" id="cap2"><h2></h2><p></p></div>
-      <div class="cap" id="cap3"><h2></h2><p></p></div>
-      <div id="count" aria-hidden="true"><b></b><span></span></div>
-      <div id="pins" aria-hidden="true"></div>
-
-      <div id="hud">
-        <form class="mine" aria-labelledby="mine-h" onsubmit="return false">
-          <h2 id="mine-h">Your month</h2>
-          <div id="fixed"></div>
-          <p class="rest"><span>Left to spend</span><b id="rest"></b></p>
-          <div id="floor"></div>
-          <label class="tick" for="spill"><input id="spill" type="checkbox"> When a pot is full, pass its money to the next one</label>
-        </form>
-        <div class="when">
-          <p id="sum" role="status"></p>
-          <label class="sr" for="month">Month</label>
-          <input id="month" type="range" min="0" max="24" step="1" value="24">
-          <p class="ends" aria-hidden="true"><span>Today</span><span id="mid"></span><span id="end"></span></p>
-          <button type="button" id="copy">Copy my plan</button>
-        </div>
-        <div class="pots" id="pots"></div>
-      </div>
+<main>
+  <section id="top" data-light=".1" data-rib="0 .5">
+    <i class="spot" data-o="hero"></i>
+    <h1>Split your pay into pots on payday</h1>
+    <div class="lead">
+      <p>Mains sends your money to rent, bills and savings the day you’re paid. It isn’t open yet, but the planner below already works.</p>
+      <p class="acts"><a class="btn" href="#join">Join the waitlist<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10"/><path d="M8.4 6.4 12 10l-3.6 3.6"/></svg></a><a class="btn glass" href="#plan">Try the planner</a></p>
     </div>
-    <div id="plan"></div>
   </section>
-  <section id="flow" aria-label="Planner"></section>
 
-  <section id="payday">
-    <div class="txt">
-      <h2>What payday looks like</h2>
-      <p>You get one notification, and by then it’s done. Rent and bills go first, then whatever you’ve set aside for food, travel and everything else. The pots share what’s left, from the top of your list down.</p>
-      <p>If you’re paid less one month, the amount you always want left comes before any pot. The pots at the top get what they can and the rest miss a turn. <span id="thin"></span></p>
-      <p class="small">These screens are a preview and they use the numbers from your plan above.</p>
+  <section id="plan" data-light=".36" data-rib="0 0" aria-labelledby="plan-h">
+    <div class="dash">
+      <div class="top glass">
+        <h2 id="plan-h">Try it with your own pay</h2>
+        <p>Change any amount and everything on this page follows, including the coins.</p>
+        <div class="app">
+          <form class="mine" aria-labelledby="mine-h" onsubmit="return false">
+            <h3 id="mine-h">Your month</h3>
+            <div id="fixed"></div>
+            <p class="rest"><span>Left to spend</span><b id="rest"></b></p>
+            <div id="floor"></div>
+            <label class="tick" for="spill"><input id="spill" type="checkbox"> When a pot is full, pass its money to the next one</label>
+          </form>
+          <div class="chart">
+            <div class="sum"><p><span id="when"></span><b id="sum" role="status"></b></p><button type="button" id="copy">Copy my plan</button></div>
+            <ul id="legend"></ul>
+            <div id="plot"><svg role="img" aria-label="Total in your pots over the next 24 months. The amounts are listed with each pot below."></svg><div id="tip" hidden></div></div>
+            <label class="sr" for="month">Month</label>
+            <input id="month" type="range" min="0" max="24" step="1">
+            <p class="ends" aria-hidden="true"><span>Today</span><span id="mid"></span><span id="end"></span></p>
+          </div>
+        </div>
+      </div>
+      <div class="minis" id="minis"></div>
     </div>
-    <div class="phones"><div class="phone" id="ph1"></div><div class="phone" id="ph2"></div></div>
+  </section>
+
+  <section id="order" data-light=".62" data-rib="0 0" aria-labelledby="order-h">
+    <h2 id="order-h">Paid in this order, every payday</h2>
+    <p>Each coin is £50 of your pay. Money goes to the first column until it’s covered, then the next.</p>
+    <ol id="tiles"></ol>
+  </section>
+
+  <div id="pots">
+  <section class="pot " id="pot-rainy" data-light=".2" data-rib="0 .5" aria-labelledby="h-rainy">
+    <div class="hold">
+      <i class="spot" data-o="umbrella"></i>
+      <div class="say"><h2 id="h-rainy"></h2><p></p></div>
+      <p class="count" aria-hidden="true"><b></b><span></span></p>
+    </div>
+  </section>
+  <section class="pot flip" id="pot-car" data-light=".42" data-rib=".5 1" aria-labelledby="h-car">
+    <div class="hold">
+      <i class="spot" data-o="car"></i>
+      <div class="say"><h2 id="h-car"></h2><p></p></div>
+      <p class="count" aria-hidden="true"><b></b><span></span></p>
+    </div>
+  </section>
+  <section class="pot " id="pot-trip" data-light=".68" data-rib="0 .5" aria-labelledby="h-trip">
+    <div class="hold">
+      <i class="spot" data-o="tram"></i>
+      <div class="say"><h2 id="h-trip"></h2><p></p></div>
+      <p class="count" aria-hidden="true"><b></b><span></span></p>
+    </div>
+  </section>
+  <section class="pot flip" id="pot-home" data-light=".34" data-rib=".5 1" aria-labelledby="h-home">
+    <div class="hold">
+      <i class="spot" data-o="house"></i>
+      <div class="say"><h2 id="h-home"></h2><p></p></div>
+      <p class="count" aria-hidden="true"><b></b><span></span></p>
+    </div>
+  </section>
+  </div>
+
+  <section id="payday" class="split" data-light=".3" data-rib="0 .5">
+    <i class="spot roll" data-o="roll"></i>
+    <div class="stay"><h2>What payday looks like</h2><p>You get one notification, and by then it’s done. The cards use the numbers from your plan.</p></div>
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <section id="numbers" class="split" data-light=".5" data-rib=".5 1">
+    <div class="stay"><h2>Where your plan gets you</h2><p>Only what you pay in, with no interest added.</p><i class="spot" data-o="key"></i></div>
+    <div class="cards" id="facts"></div>
   </section>
 
   <section id="questions">
@@ -79,19 +118,23 @@
     </dl>
   </section>
 
-  <section id="join">
+
+  <section id="join" data-light="1" data-rib="0 .5">
+    <i class="spot" data-o="sun"></i>
     <form id="wait" novalidate>
       <h2>Hear from us when it opens</h2>
-      <label for="email">Email address</label>
-      <div class="field"><input id="email" name="email" type="email" autocomplete="email" inputmode="email" spellcheck="false" aria-describedby="wait-msg" required><button class="btn" id="wait-go">Join the waitlist</button></div>
-      <p id="wait-msg" role="status"></p>
+      <div class="glass">
+        <label for="email">Email address</label>
+        <div class="field"><input id="email" name="email" type="email" autocomplete="email" inputmode="email" spellcheck="false" aria-describedby="wait-msg" required><button class="btn" id="wait-go">Join the waitlist</button></div>
+        <p id="wait-msg" role="status"></p>
+      </div>
     </form>
+    <footer class="glass">
+      <p>The amounts on this page are examples until you change them. The planner is a guide and isn’t financial advice.</p>
+      <p>The 3D objects were made for this page, except the car, which is based on <a href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept">Car Concept</a> by Darmstadt Graphics Group (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), simplified and repainted.</p>
+    </footer>
   </section>
 </main>
-<footer>
-  <p>The amounts on this page are examples until you change them. The planner is a guide and isn’t financial advice.</p>
-  <p>The street was built and rendered for this page. Car based on <a href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept">Car Concept</a> by Darmstadt Graphics Group (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), changed. Surfaces, street lamp and planter from <a href="https://polyhaven.com">Poly Haven</a>. <a href="https://unsplash.com/photos/a-couple-of-yellow-trolleys-driving-down-a-street-oiVvB-A7XDM">Lisbon photo</a> by Henry Ren on Unsplash.</p>
-</footer>
 <script type="module" src="/src/main.js"></script>
 </body>
 </html>

@@ -1,26 +1,24 @@
 # Mains, a savings landing page
 
 - `npm install`, then `npm run dev` to work on it
-- `npm run build` writes the finished page to `dist`: `index.html` and a `film` folder. Keep them together. It opens with a double-click.
+- `npm run build` writes the finished page to `dist/index.html`. Everything is inside that one file, so it opens with a double-click.
 - `npm test` checks the savings maths
 
-Pay, pots, goals and payment order are at the top of `src/plan.js`. Copy is in `index.html` and `src/main.js`, which also runs the scroll scene. The waitlist form posts to `ENDPOINT` in `src/waitlist.js`. While that is empty, the form says sign-ups are not open.
+Pay, pots, goals and payment order are at the top of `src/plan.js`. Copy is in `index.html` and `src/main.js`. The waitlist form posts to `ENDPOINT` in `src/waitlist.js`. While that is empty, the form says sign-ups are not open.
 
-## The 3D street
+## The 3D scene
 
-The street is modelled and path-traced in Blender, one picture per scroll step. Each step stores the street, the house lights, the poster, the headlights and the car's paint separately. `src/film.js` puts them together in WebGL using the savings amounts, and adds the rain and the misted window live. There is a wide film for computers and a tall one for phones. Browsers without WebGL 2 show a still picture.
+One canvas sits behind the whole page and `src/scene.js` draws it live with three.js. Objects are placed by elements in the page: anything with `class="spot"` and `data-o` marks where one goes and how big it is, so moving an object is a CSS change. On each section, `data-light` sets the time of day (0 is night, 1 is dawn) and `data-rib` says which part of the window is behind ribbed glass (`0 .5` is the left half). Coin stacks, paint and house lights follow the amounts in the planner. Browsers without WebGL 2 get the page without the objects.
 
-To change the street, edit `3d/street.py`, then render and pack again with Blender 5.3 (`R` is any folder with about 3 GB free):
+The models are built by `3d/objects.py` in Blender 5.3 and compressed by `3d/pack.mjs`:
 
-    blender -b --factory-startup -P 3d/street.py -- R/wide 0-100 --size 1440x810 --spp 48
-    blender -b --factory-startup -P 3d/pack.py   -- R/wide wide public/film
+    blender -b --factory-startup -P 3d/objects.py -- raw.glb
+    node 3d/pack.mjs raw.glb src/models/objects.glb
 
-Add `--tall --size 640x1280` and use `tall` for the phone film. If the camera path changes, export the label positions with `--track` and put them in `src/tracks.json`. `3d/stills.py` makes the pictures in `src/photos`.
+The car needs `3d/assets/car/CarConcept.glb`, which is not in git. The pack script needs `@gltf-transform/core`, `@gltf-transform/extensions`, `@gltf-transform/functions` and `meshoptimizer`.
 
-The downloaded models and textures belong in `3d/assets`, which is not in git (91 MB).
+An earlier version, a path-traced film of a street, is in commit `ee3e9b4`.
 
 ## Credits
 
-- Car: [Car Concept](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept) by Darmstadt Graphics Group, CC BY 4.0. Changed: new paint, raindrops, lights, and blank plates and tyres.
-- Textures, street lamp, planter and skies: [Poly Haven](https://polyhaven.com), CC0. Used: `red_brick_03`, `roof_slates_02`, `asphalt_02`, `concrete_pavement_02`, `street_lamp_01`, `planter_box_01`, `modern_evening_street`, `kloofendal_overcast_puresky`.
-- Lisbon trams photo: Henry Ren, Unsplash License.
+- Car: [Car Concept](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept) by Darmstadt Graphics Group, CC BY 4.0. Changed: simplified, new paint and materials. The licence needs this credit to stay on the page.
